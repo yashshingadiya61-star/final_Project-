@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Results - Interview Portal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0a0e27 0%, #0f1438 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(0, 217, 163, 0.05) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(0, 217, 163, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper { position: relative; z-index: 1; }
+
+    header {
+      background: rgba(10, 14, 39, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 217, 163, 0.1);
+      padding: 1.5rem 2rem;
+    }
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo { font-size: 20px; font-weight: 700; color: #ffffff; }
+
+    .nav-buttons {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .nav-btn {
+      padding: 0.6rem 1.2rem;
+      border: 1px solid rgba(0, 217, 163, 0.3);
+      background: transparent;
+      color: #00d9a3;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .nav-btn:hover {
+      background: rgba(0, 217, 163, 0.1);
+      box-shadow: 0 0 15px rgba(0, 217, 163, 0.3);
+    }
+
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .results-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .results-header h1 {
+      font-size: 36px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 1rem;
+    }
+
+    .interview-meta {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      font-size: 14px;
+      color: #888888;
+    }
+
+    .score-section {
+      background: linear-gradient(135deg, rgba(0, 217, 163, 0.1) 0%, rgba(0, 217, 163, 0.05) 100%);
+      border: 1px solid rgba(0, 217, 163, 0.2);
+      border-radius: 16px;
+      padding: 3rem;
+      text-align: center;
+      margin-bottom: 2rem;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .overall-score {
+      font-size: 14px;
+      color: #888888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 1rem;
+    }
+
+    .score-display {
+      font-size: 80px;
+      font-weight: 700;
+      color: #00d9a3;
+      text-shadow: 0 0 30px rgba(0, 217, 163, 0.4);
+      margin-bottom: 1rem;
+    }
+
+    .score-label {
+      font-size: 18px;
+      color: #ffffff;
+      margin-bottom: 2rem;
+    }
+
+    .score-bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .score-bar {
+      text-align: left;
+    }
+
+    .bar-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+      font-size: 13px;
+    }
+
+    .bar-label span:first-child {
+      color: #888888;
+      font-weight: 600;
+    }
+
+    .bar-label span:last-child {
+      color: #00d9a3;
+      font-weight: 700;
+    }
+
+    .bar-container {
+      height: 8px;
+      background: rgba(0, 217, 163, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00d9a3 0%, #00a878 100%);
+      border-radius: 4px;
+      animation: fillBar 1.5s ease-out forwards;
+    }
+
+    @keyframes fillBar {
+      from { width: 0; }
+      to { width: var(--width, 0%); }
+    }
+
+    .feedback-section {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .feedback-card {
+      background: linear-gradient(135deg, rgba(0, 217, 163, 0.05) 0%, rgba(0, 217, 163, 0.02) 100%);
+      border: 1px solid rgba(0, 217, 163, 0.2);
+      border-radius: 12px;
+      padding: 1.5rem;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .feedback-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .feedback-icon {
+      font-size: 24px;
+    }
+
+    .feedback-list {
+      list-style: none;
+    }
+
+    .feedback-list li {
+      padding: 0.8rem 0;
+      border-bottom: 1px solid rgba(0, 217, 163, 0.1);
+      font-size: 14px;
+      color: #888888;
+      line-height: 1.6;
+    }
+
+    .feedback-list li:last-child {
+      border-bottom: none;
+    }
+
+    .improvement-points {
+      background: rgba(255, 193, 7, 0.1);
+      border-left: 3px solid #ffc107;
+      padding: 1rem;
+      border-radius: 6px;
+      margin-top: 1rem;
+    }
+
+    .improvement-points strong {
+      color: #ffc107;
+    }
+
+    .question-breakdown {
+      background: linear-gradient(135deg, rgba(0, 217, 163, 0.05) 0%, rgba(0, 217, 163, 0.02) 100%);
+      border: 1px solid rgba(0, 217, 163, 0.2);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(0, 217, 163, 0.1);
+    }
+
+    .question-item {
+      padding: 1.5rem;
+      background: rgba(0, 217, 163, 0.03);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(0, 217, 163, 0.1);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .question-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .q-number {
+      font-size: 12px;
+      color: #00d9a3;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .q-text {
+      font-size: 15px;
+      color: #ffffff;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+    }
+
+    .q-score {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .q-feedback {
+      font-size: 13px;
+      color: #888888;
+    }
+
+    .q-score-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: #00d9a3;
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 2rem;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .btn {
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: #00d9a3;
+      color: #0a0e27;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 0 30px rgba(0, 217, 163, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid rgba(0, 217, 163, 0.3);
+      color: #00d9a3;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(0, 217, 163, 0.1);
+      box-shadow: 0 0 15px rgba(0, 217, 163, 0.3);
+    }
+
+    @media (max-width: 768px) {
+      .main { padding: 1rem; }
+      .results-header h1 { font-size: 28px; }
+      .score-display { font-size: 60px; }
+      .interview-meta { flex-direction: column; gap: 1rem; }
+      .action-buttons { flex-direction: column; }
+      .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <div class="header-content">
+        <div class="logo">Interview Portal</div>
+        <div class="nav-buttons">
+          <button class="nav-btn" onclick="window.location.href='history.html';">📋 View History</button>
+          <button class="nav-btn" onclick="window.location.href='dashboard_page.html';">📊 Dashboard</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="main">
+      <div class="results-header">
+        <h1>Interview Results</h1>
+        <div class="interview-meta">
+          <div><strong>Position:</strong> Frontend Engineer</div>
+          <div><strong>Level:</strong> Intermediate</div>
+          <div><strong>Duration:</strong> 12 min 45 sec</div>
+          <div><strong>Date:</strong> Today</div>
+        </div>
+      </div>
+
+      <!-- Overall Score -->
+      <div class="score-section">
+        <div class="overall-score">Overall Performance</div>
+        <div class="score-display">85</div>
+        <div class="score-label">Excellent Performance! 🎉</div>
+
+        <div class="score-bars">
+          <div class="score-bar">
+            <div class="bar-label">
+              <span>Technical Knowledge</span>
+              <span>88%</span>
+            </div>
+            <div class="bar-container">
+              <div class="bar-fill" style="--width: 88%;"></div>
+            </div>
+          </div>
+
+          <div class="score-bar">
+            <div class="bar-label">
+              <span>Communication</span>
+              <span>82%</span>
+            </div>
+            <div class="bar-container">
+              <div class="bar-fill" style="--width: 82%;"></div>
+            </div>
+          </div>
+
+          <div class="score-bar">
+            <div class="bar-label">
+              <span>Problem Solving</span>
+              <span>85%</span>
+            </div>
+            <div class="bar-container">
+              <div class="bar-fill" style="--width: 85%;"></div>
+            </div>
+          </div>
+
+          <div class="score-bar">
+            <div class="bar-label">
+              <span>Confidence</span>
+              <span>79%</span>
+            </div>
+            <div class="bar-container">
+              <div class="bar-fill" style="--width: 79%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feedback Cards -->
+      <div class="feedback-section">
+        <div class="feedback-card">
+          <div class="feedback-title">
+            <span class="feedback-icon">✅</span>
+            Strengths
+          </div>
+          <ul class="feedback-list">
+            <li>✓ Clear explanation of React concepts</li>
+            <li>✓ Good understanding of state management</li>
+            <li>✓ Demonstrated problem-solving skills</li>
+            <li>✓ Professional communication style</li>
+          </ul>
+        </div>
+
+        <div class="feedback-card">
+          <div class="feedback-title">
+            <span class="feedback-icon">💡</span>
+            Areas for Improvement
+          </div>
+          <ul class="feedback-list">
+            <li>→ Expand on performance optimization techniques</li>
+            <li>→ Discuss edge cases in more detail</li>
+            <li>→ Provide more real-world examples</li>
+            <li>→ Mention testing strategies</li>
+          </ul>
+          <div class="improvement-points">
+            <strong>💪 Focus on:</strong> System design and scalability discussions in your next interview.
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Breakdown -->
+      <div class="question-breakdown">
+        <div class="section-title">Question-by-Question Breakdown</div>
+
+        <div class="question-item">
+          <div class="q-number">Question 1 of 5</div>
+          <div class="q-text">Explain the difference between useState and useReducer hooks</div>
+          <div class="q-score">
+            <div class="q-feedback">Clear explanation with practical examples</div>
+            <div class="q-score-value">88/100</div>
+          </div>
+        </div>
+
+        <div class="question-item">
+          <div class="q-number">Question 2 of 5</div>
+          <div class="q-text">Design a component for real-time data updates</div>
+          <div class="q-score">
+            <div class="q-feedback">Good architecture, could mention WebSocket optimization</div>
+            <div class="q-score-value">82/100</div>
+          </div>
+        </div>
+
+        <div class="question-item">
+          <div class="q-number">Question 3 of 5</div>
+          <div class="q-text">Handle error boundaries in React applications</div>
+          <div class="q-score">
+            <div class="q-feedback">Solid implementation knowledge demonstrated</div>
+            <div class="q-score-value">85/100</div>
+          </div>
+        </div>
+
+        <div class="question-item">
+          <div class="q-number">Question 4 of 5</div>
+          <div class="q-text">Optimize component performance for large datasets</div>
+          <div class="q-score">
+            <div class="q-feedback">Mentioned memoization, could expand on virtualization</div>
+            <div class="q-score-value">80/100</div>
+          </div>
+        </div>
+
+        <div class="question-item">
+          <div class="q-number">Question 5 of 5</div>
+          <div class="q-text">Implement unit tests for React components</div>
+          <div class="q-score">
+            <div class="q-feedback">Basic knowledge, suggest learning advanced testing patterns</div>
+            <div class="q-score-value">88/100</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button class="btn btn-primary" onclick="window.location.href='interview.html';">
+          🔄 Take Another Interview
+        </button>
+        <button class="btn btn-secondary" onclick="window.location.href='history.html';">
+          📋 View Interview History
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

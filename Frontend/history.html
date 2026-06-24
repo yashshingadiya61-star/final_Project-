@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview History - Interview Portal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0a0e27 0%, #0f1438 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(0, 217, 163, 0.05) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(0, 217, 163, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrapper { position: relative; z-index: 1; }
+
+    header {
+      background: rgba(10, 14, 39, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 217, 163, 0.1);
+      padding: 1.5rem 2rem;
+    }
+
+    .header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo { font-size: 20px; font-weight: 700; color: #ffffff; }
+
+    .nav-buttons {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .nav-btn {
+      padding: 0.6rem 1.2rem;
+      border: 1px solid rgba(0, 217, 163, 0.3);
+      background: transparent;
+      color: #00d9a3;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .nav-btn:hover {
+      background: rgba(0, 217, 163, 0.1);
+      box-shadow: 0 0 15px rgba(0, 217, 163, 0.3);
+    }
+
+    .main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .page-header {
+      margin-bottom: 3rem;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .page-header h1 {
+      font-size: 36px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: #888888;
+    }
+
+    .filters {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .filter-btn {
+      padding: 0.6rem 1.2rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(0, 217, 163, 0.2);
+      color: #888888;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .filter-btn.active {
+      background: rgba(0, 217, 163, 0.2);
+      border-color: #00d9a3;
+      color: #00d9a3;
+    }
+
+    .filter-btn:hover {
+      border-color: #00d9a3;
+      color: #00d9a3;
+    }
+
+    .history-container {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .history-item {
+      background: linear-gradient(135deg, rgba(0, 217, 163, 0.05) 0%, rgba(0, 217, 163, 0.02) 100%);
+      border: 1px solid rgba(0, 217, 163, 0.2);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      transition: all 0.3s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .history-item:hover {
+      border-color: #00d9a3;
+      box-shadow: 0 0 20px rgba(0, 217, 163, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .interview-details {
+      flex: 1;
+    }
+
+    .interview-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .role-badge {
+      background: rgba(0, 217, 163, 0.15);
+      border: 1px solid rgba(0, 217, 163, 0.3);
+      color: #00d9a3;
+      padding: 0.4rem 0.8rem;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .interview-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .interview-meta {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 13px;
+      color: #888888;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .meta-icon {
+      font-size: 16px;
+    }
+
+    .score-info {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .score-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, rgba(0, 217, 163, 0.1) 0%, rgba(0, 217, 163, 0.05) 100%);
+      border: 2px solid rgba(0, 217, 163, 0.3);
+      position: relative;
+    }
+
+    .score-number {
+      font-size: 32px;
+      font-weight: 700;
+      color: #00d9a3;
+    }
+
+    .score-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: #888888;
+      letter-spacing: 0.2px;
+      margin-top: 0.2rem;
+    }
+
+    .actions {
+      display: flex;
+      gap: 1rem;
+      flex-direction: column;
+    }
+
+    .action-btn {
+      padding: 0.6rem 1.2rem;
+      border: 1px solid rgba(0, 217, 163, 0.3);
+      background: transparent;
+      color: #00d9a3;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .action-btn:hover {
+      background: rgba(0, 217, 163, 0.1);
+      box-shadow: 0 0 15px rgba(0, 217, 163, 0.3);
+    }
+
+    .stats-section {
+      background: linear-gradient(135deg, rgba(0, 217, 163, 0.05) 0%, rgba(0, 217, 163, 0.02) 100%);
+      border: 1px solid rgba(0, 217, 163, 0.2);
+      border-radius: 12px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .stats-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 1.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: #00d9a3;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: #888888;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 2rem;
+      background: linear-gradient(135deg, rgba(0, 217, 163, 0.05) 0%, rgba(0, 217, 163, 0.02) 100%);
+      border: 1px solid rgba(0, 217, 163, 0.2);
+      border-radius: 12px;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 1rem;
+    }
+
+    .empty-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-text {
+      font-size: 14px;
+      color: #888888;
+      margin-bottom: 1.5rem;
+    }
+
+    .empty-btn {
+      padding: 0.8rem 1.6rem;
+      background: #00d9a3;
+      color: #0a0e27;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .empty-btn:hover {
+      box-shadow: 0 0 30px rgba(0, 217, 163, 0.6);
+      transform: translateY(-2px);
+    }
+
+    @media (max-width: 1024px) {
+      .history-item {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .score-info {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .actions {
+        width: 100%;
+        flex-direction: row;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .main { padding: 1rem; }
+      .page-header h1 { font-size: 28px; }
+      .history-item { padding: 1rem; gap: 1rem; }
+      .filters { gap: 0.5rem; }
+      .filter-btn { padding: 0.5rem 1rem; font-size: 12px; }
+      .interview-meta { flex-direction: column; gap: 0.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrapper">
+    <header>
+      <div class="header-content">
+        <div class="logo">Interview Portal</div>
+        <div class="nav-buttons">
+          <button class="nav-btn" onclick="window.location.href='dashboard_page.html';">📊 Dashboard</button>
+          <button class="nav-btn" onclick="window.location.href='interview.html';">🎯 New Interview</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="main">
+      <div class="page-header">
+        <h1>Interview History</h1>
+        <p>Review your past interviews and track your progress</p>
+      </div>
+
+      <!-- Stats Section -->
+      <div class="stats-section">
+        <div class="stats-title">Your Performance Overview</div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-value">5</div>
+            <div class="stat-label">Total Interviews</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">84%</div>
+            <div class="stat-label">Average Score</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">3</div>
+            <div class="stat-label">Roles Practiced</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-value">+5%</div>
+            <div class="stat-label">Improvement</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters">
+        <button class="filter-btn active" onclick="filterBy('all')">All Interviews</button>
+        <button class="filter-btn" onclick="filterBy('role')">By Role</button>
+        <button class="filter-btn" onclick="filterBy('date')">Recent First</button>
+        <button class="filter-btn" onclick="filterBy('score')">Highest Score</button>
+      </div>
+
+      <!-- History Items -->
+      <div class="history-container">
+        <!-- Interview 1 -->
+        <div class="history-item">
+          <div class="interview-details">
+            <div class="interview-header">
+              <div class="role-badge">Frontend Engineer</div>
+              <div class="interview-title">React & State Management Interview</div>
+            </div>
+            <div class="interview-meta">
+              <div class="meta-item">
+                <span class="meta-icon">📅</span>
+                <span>Today, 2:30 PM</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">⏱️</span>
+                <span>12 min 45 sec</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">📊</span>
+                <span>5 questions</span>
+              </div>
+            </div>
+          </div>
+          <div class="score-info">
+            <div class="score-circle">
+              <div class="score-number">85</div>
+              <div class="score-label">Score</div>
+            </div>
+            <div class="actions">
+              <button class="action-btn" onclick="window.location.href='results.html';">View Details</button>
+              <button class="action-btn">📈 Compare</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interview 2 -->
+        <div class="history-item">
+          <div class="interview-details">
+            <div class="interview-header">
+              <div class="role-badge">Backend Engineer</div>
+              <div class="interview-title">Database Design & Optimization</div>
+            </div>
+            <div class="interview-meta">
+              <div class="meta-item">
+                <span class="meta-icon">📅</span>
+                <span>Yesterday, 10:15 AM</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">⏱️</span>
+                <span>14 min 20 sec</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">📊</span>
+                <span>5 questions</span>
+              </div>
+            </div>
+          </div>
+          <div class="score-info">
+            <div class="score-circle">
+              <div class="score-number">82</div>
+              <div class="score-label">Score</div>
+            </div>
+            <div class="actions">
+              <button class="action-btn">View Details</button>
+              <button class="action-btn">📈 Compare</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interview 3 -->
+        <div class="history-item">
+          <div class="interview-details">
+            <div class="interview-header">
+              <div class="role-badge">Full Stack Engineer</div>
+              <div class="interview-title">System Architecture & Scaling</div>
+            </div>
+            <div class="interview-meta">
+              <div class="meta-item">
+                <span class="meta-icon">📅</span>
+                <span>2 days ago, 3:45 PM</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">⏱️</span>
+                <span>13 min 10 sec</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">📊</span>
+                <span>5 questions</span>
+              </div>
+            </div>
+          </div>
+          <div class="score-info">
+            <div class="score-circle">
+              <div class="score-number">88</div>
+              <div class="score-label">Score</div>
+            </div>
+            <div class="actions">
+              <button class="action-btn">View Details</button>
+              <button class="action-btn">📈 Compare</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interview 4 -->
+        <div class="history-item">
+          <div class="interview-details">
+            <div class="interview-header">
+              <div class="role-badge">Frontend Engineer</div>
+              <div class="interview-title">JavaScript Advanced Concepts</div>
+            </div>
+            <div class="interview-meta">
+              <div class="meta-item">
+                <span class="meta-icon">📅</span>
+                <span>5 days ago, 11:20 AM</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">⏱️</span>
+                <span>11 min 50 sec</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">📊</span>
+                <span>5 questions</span>
+              </div>
+            </div>
+          </div>
+          <div class="score-info">
+            <div class="score-circle">
+              <div class="score-number">80</div>
+              <div class="score-label">Score</div>
+            </div>
+            <div class="actions">
+              <button class="action-btn">View Details</button>
+              <button class="action-btn">📈 Compare</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interview 5 -->
+        <div class="history-item">
+          <div class="interview-details">
+            <div class="interview-header">
+              <div class="role-badge">Full Stack Engineer</div>
+              <div class="interview-title">API Design & REST Principles</div>
+            </div>
+            <div class="interview-meta">
+              <div class="meta-item">
+                <span class="meta-icon">📅</span>
+                <span>1 week ago, 4:00 PM</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">⏱️</span>
+                <span>12 min 30 sec</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-icon">📊</span>
+                <span>5 questions</span>
+              </div>
+            </div>
+          </div>
+          <div class="score-info">
+            <div class="score-circle">
+              <div class="score-number">86</div>
+              <div class="score-label">Score</div>
+            </div>
+            <div class="actions">
+              <button class="action-btn">View Details</button>
+              <button class="action-btn">📈 Compare</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+async function loadHistory() {
+
+    const response = await fetch(
+        "http://localhost:5000/interview-history"
+    );
+
+    const data = await response.json();
+
+    console.log("History Data:", data);
+}
+
+loadHistory();
+</script>
+</body>
+</html>

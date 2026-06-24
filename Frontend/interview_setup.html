@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Setup - Interview Portal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0a0e27 0%, #0f1438 100%);
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+    body::before {
+      content: '';
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(0,217,163,0.05) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(0,217,163,0.03) 0%, transparent 50%);
+      pointer-events: none; z-index: 0;
+    }
+    .wrapper { position: relative; z-index: 1; }
+    header {
+      background: rgba(10,14,39,0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0,217,163,0.1);
+      padding: 1.5rem 2rem;
+    }
+    .header-content {
+      max-width: 1100px; margin: 0 auto;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .logo { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: 1px; }
+    .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+    .nav-links a { color: #888; text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: #00d9a3; }
+    .logout-btn {
+      padding: 0.6rem 1.2rem; border: 1px solid rgba(0,217,163,0.3);
+      background: transparent; color: #00d9a3; border-radius: 6px;
+      cursor: pointer; font-size: 13px; font-weight: 600;
+      transition: all 0.3s; font-family: inherit;
+    }
+    .logout-btn:hover { background: rgba(0,217,163,0.1); box-shadow: 0 0 15px rgba(0,217,163,0.3); }
+    .main { max-width: 780px; margin: 0 auto; padding: 2.5rem 2rem; }
+    .page-title { font-size: 32px; font-weight: 700; color: #fff; margin-bottom: 0.4rem; animation: fadeInDown 0.6s ease both; }
+    .page-sub { color: #888; font-size: 14px; margin-bottom: 2.5rem; animation: fadeInDown 0.6s ease 0.1s both; }
+
+    /* Step indicator */
+    .steps {
+      display: flex; align-items: center; margin-bottom: 2.5rem;
+      animation: fadeInDown 0.6s ease 0.15s both;
+    }
+    .step {
+      display: flex; align-items: center; gap: 0.5rem; flex: 1;
+    }
+    .step-circle {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 2px solid rgba(0,217,163,0.3);
+      background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 700; color: #555;
+      transition: all 0.4s; flex-shrink: 0;
+    }
+    .step.active .step-circle, .step.done .step-circle {
+      border-color: #00d9a3; color: #00d9a3;
+    }
+    .step.done .step-circle { background: rgba(0,217,163,0.15); }
+    .step.active .step-circle { box-shadow: 0 0 15px rgba(0,217,163,0.4); }
+    .step-label { font-size: 12px; color: #555; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; transition: color 0.4s; }
+    .step.active .step-label, .step.done .step-label { color: #00d9a3; }
+    .step-line { flex: 1; height: 1px; background: rgba(0,217,163,0.15); margin: 0 0.5rem; transition: background 0.4s; }
+    .step-line.done { background: rgba(0,217,163,0.5); }
+
+    .setup-card {
+      background: linear-gradient(135deg, rgba(0,217,163,0.05), rgba(0,217,163,0.02));
+      border: 1px solid rgba(0,217,163,0.2);
+      border-radius: 12px; padding: 2.5rem;
+      animation: slideUp 0.6s ease 0.2s both;
+    }
+    .section-title {
+      font-size: 14px; font-weight: 600; color: #00d9a3;
+      text-transform: uppercase; letter-spacing: 0.5px;
+      margin-bottom: 1.5rem;
+    }
+    label {
+      display: block; font-size: 12px; font-weight: 600;
+      color: #00d9a3; margin-bottom: 0.5rem;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    input[type="text"], select {
+      width: 100%; padding: 0.875rem 1rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(0,217,163,0.2);
+      border-radius: 6px; color: #fff;
+      font-size: 14px; font-family: inherit;
+      transition: all 0.3s;
+    }
+    input:focus, select:focus {
+      outline: none; border-color: #00d9a3;
+      background: rgba(0,217,163,0.08);
+      box-shadow: 0 0 20px rgba(0,217,163,0.15);
+    }
+    select {
+      cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2300d9a3' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 1rem center;
+      padding-right: 2.5rem;
+    }
+    select option { background: #0a0e27; color: #fff; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+    .form-group { margin-bottom: 1.5rem; }
+
+    /* Option cards */
+    .option-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem; }
+    .option-card {
+      padding: 1rem; text-align: center;
+      border: 2px solid rgba(0,217,163,0.15);
+      border-radius: 10px; cursor: pointer;
+      transition: all 0.3s; background: rgba(0,217,163,0.02);
+    }
+    .option-card:hover { border-color: rgba(0,217,163,0.4); background: rgba(0,217,163,0.05); }
+    .option-card.selected { border-color: #00d9a3; background: rgba(0,217,163,0.1); box-shadow: 0 0 20px rgba(0,217,163,0.15); }
+    .option-icon { font-size: 28px; margin-bottom: 0.5rem; }
+    .option-title { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 0.25rem; }
+    .option-desc { font-size: 11px; color: #666; }
+    .option-card.selected .option-desc { color: #00d9a3; }
+
+    /* Topic toggles */
+    .topic-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .topic-tag {
+      padding: 0.4rem 0.9rem;
+      border: 1px solid rgba(0,217,163,0.2);
+      border-radius: 20px; font-size: 12px; color: #888;
+      cursor: pointer; transition: all 0.25s; user-select: none;
+    }
+    .topic-tag:hover { border-color: rgba(0,217,163,0.4); color: #ccc; }
+    .topic-tag.selected { border-color: #00d9a3; color: #00d9a3; background: rgba(0,217,163,0.08); }
+
+    /* Duration */
+    .duration-row { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; }
+    .dur-btn {
+      flex: 1; padding: 0.75rem;
+      border: 2px solid rgba(0,217,163,0.15);
+      border-radius: 8px; background: transparent;
+      color: #888; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.25s; font-family: inherit;
+    }
+    .dur-btn:hover { border-color: rgba(0,217,163,0.4); color: #ccc; }
+    .dur-btn.selected { border-color: #00d9a3; color: #00d9a3; background: rgba(0,217,163,0.08); }
+
+    .section-divider { margin: 2rem 0; border-top: 1px solid rgba(0,217,163,0.1); }
+
+    /* Summary box */
+    .summary-box {
+      background: rgba(0,217,163,0.04);
+      border: 1px solid rgba(0,217,163,0.15);
+      border-radius: 8px; padding: 1.25rem;
+      margin-bottom: 1.5rem; display: none;
+    }
+    .summary-box.show { display: block; }
+    .summary-title { font-size: 12px; color: #00d9a3; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-bottom: 0.75rem; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 13px; padding: 0.3rem 0; border-bottom: 1px solid rgba(0,217,163,0.06); }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-key { color: #666; }
+    .summary-val { color: #fff; font-weight: 500; }
+
+    .btn-row { display: flex; gap: 1rem; justify-content: space-between; margin-top: 2rem; }
+    .btn-back {
+      padding: 0.875rem 1.5rem;
+      background: transparent; border: 1px solid rgba(0,217,163,0.25);
+      color: #888; border-radius: 6px; font-size: 14px;
+      cursor: pointer; transition: all 0.3s; font-family: inherit;
+    }
+    .btn-back:hover { border-color: rgba(0,217,163,0.5); color: #00d9a3; }
+    .btn-next {
+      padding: 0.875rem 2rem;
+      background: #00d9a3; color: #0a0e27;
+      border: none; border-radius: 6px;
+      font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: all 0.3s; font-family: inherit;
+    }
+    .btn-next:hover { box-shadow: 0 0 30px rgba(0,217,163,0.5); transform: translateY(-2px); }
+    .btn-next:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    /* Panel visibility */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Countdown */
+    .countdown-wrap { text-align: center; padding: 2rem 0; }
+    .countdown-ring { font-size: 72px; font-weight: 700; color: #00d9a3; text-shadow: 0 0 30px rgba(0,217,163,0.5); animation: pulse 1s ease infinite; }
+    .countdown-label { color: #888; margin-top: 0.5rem; font-size: 14px; }
+    @keyframes pulse { 0%,100% { text-shadow: 0 0 20px rgba(0,217,163,0.4); } 50% { text-shadow: 0 0 40px rgba(0,217,163,0.8); } }
+
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .option-grid { grid-template-columns: 1fr 1fr; }
+      .main { padding: 1.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <header>
+    <div class="header-content">
+      <div class="logo">Interview Portal</div>
+      <nav class="nav-links">
+        <a href="dashboard_page.html">Dashboard</a>
+        <a href="profile_page.html">Profile</a>
+        <a href="history_page.html">History</a>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="page-title">Interview Setup</div>
+    <p class="page-sub">Customize your practice session</p>
+
+    <div class="steps">
+      <div class="step active" id="s1">
+        <div class="step-circle">1</div>
+        <div class="step-label">Configure</div>
+      </div>
+      <div class="step-line" id="line1"></div>
+      <div class="step" id="s2">
+        <div class="step-circle">2</div>
+        <div class="step-label">Review</div>
+      </div>
+      <div class="step-line" id="line2"></div>
+      <div class="step" id="s3">
+        <div class="step-circle">3</div>
+        <div class="step-label">Start</div>
+      </div>
+    </div>
+
+    <div class="setup-card">
+      <!-- PANEL 1: Configure -->
+      <div class="panel active" id="panel1">
+        <div class="section-title">🎯 Interview Type</div>
+        <div class="option-grid">
+          <div class="option-card selected" onclick="selectType(this,'Technical')" data-val="Technical">
+            <div class="option-icon">💻</div>
+            <div class="option-title">Technical</div>
+            <div class="option-desc">Coding & architecture</div>
+          </div>
+          <div class="option-card" onclick="selectType(this,'Behavioral')" data-val="Behavioral">
+            <div class="option-icon">🧠</div>
+            <div class="option-title">Behavioral</div>
+            <div class="option-desc">Soft skills & culture</div>
+          </div>
+          <div class="option-card" onclick="selectType(this,'System Design')" data-val="System Design">
+            <div class="option-icon">🏗️</div>
+            <div class="option-title">System Design</div>
+            <div class="option-desc">Architecture & scale</div>
+          </div>
+          <div class="option-card" onclick="selectType(this,'Mixed')" data-val="Mixed">
+            <div class="option-icon">🔀</div>
+            <div class="option-title">Mixed</div>
+            <div class="option-desc">All of the above</div>
+          </div>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="section-title">📚 Topics to Cover</div>
+        <div class="topic-grid" id="topicGrid">
+          <span class="topic-tag selected" onclick="toggleTopic(this)">Data Structures</span>
+          <span class="topic-tag selected" onclick="toggleTopic(this)">Algorithms</span>
+          <span class="topic-tag" onclick="toggleTopic(this)">React / Vue</span>
+          <span class="topic-tag" onclick="toggleTopic(this)">Node.js</span>
+          <span class="topic-tag" onclick="toggleTopic(this)">Databases</span>
+          <span class="topic-tag" onclick="toggleTopic(this)">REST APIs</span>
+          <span class="topic-tag" onclick="toggleTopic(this)">Docker / K8s</span>
+          <span class="topic-tag" onclick="toggleTopic(this)">Cloud (AWS)</span>
+          <span class="topic-tag" onclick="toggleTopic(this)">Security</span>
+          <span class="topic-tag" onclick="toggleTopic(this)">Leadership</span>
+          <span class="topic-tag" onclick="toggleTopic(this)">Communication</span>
+          <span class="topic-tag" onclick="toggleTopic(this)">Problem Solving</span>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="section-title">⏱️ Session Duration</div>
+        <div class="duration-row">
+          <button class="dur-btn" onclick="selectDur(this,'15 min')">15 min</button>
+          <button class="dur-btn selected" onclick="selectDur(this,'30 min')">30 min</button>
+          <button class="dur-btn" onclick="selectDur(this,'45 min')">45 min</button>
+          <button class="dur-btn" onclick="selectDur(this,'60 min')">60 min</button>
+        </div>
+
+        <div class="section-divider"></div>
+        <div class="section-title">📊 Difficulty</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="difficulty">Difficulty Level</label>
+            <select id="difficulty">
+              <option value="Easy">Easy — Warm up</option>
+              <option value="Medium" selected>Medium — Balanced</option>
+              <option value="Hard">Hard — Challenge me</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="numQ">Number of Questions</label>
+            <select id="numQ">
+              <option value="5">5 questions</option>
+              <option value="10" selected>10 questions</option>
+              <option value="15">15 questions</option>
+              <option value="20">20 questions</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-back" onclick="window.location.href='dashboard_page.html'">← Back</button>
+          <button class="btn-next" onclick="goStep(2)">Review Setup →</button>
+        </div>
+      </div>
+
+      <!-- PANEL 2: Review -->
+      <div class="panel" id="panel2">
+        <div class="section-title">✅ Review Your Setup</div>
+        <p style="color:#888;font-size:14px;margin-bottom:1.5rem;">Confirm your interview configuration before starting.</p>
+        <div class="summary-box show" id="summaryBox"></div>
+        <div style="background:rgba(0,217,163,0.05);border:1px solid rgba(0,217,163,0.15);border-radius:8px;padding:1.25rem;margin-bottom:1rem;">
+          <div style="font-size:13px;color:#ccc;line-height:1.6;">
+            <strong style="color:#00d9a3;">How it works:</strong> Our AI interviewer will ask you questions based on your setup. Take your time to answer thoroughly. You'll receive detailed feedback and a score at the end.
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-back" onclick="goStep(1)">← Modify Setup</button>
+          <button class="btn-next" onclick="goStep(3)">Start Interview 🚀</button>
+        </div>
+      </div>
+
+      <!-- PANEL 3: Countdown -->
+      <div class="panel" id="panel3">
+        <div class="section-title">🚀 Get Ready!</div>
+        <div class="countdown-wrap">
+          <div class="countdown-ring" id="countNum">3</div>
+          <div class="countdown-label">Interview starting in...</div>
+        </div>
+        <div style="text-align:center;color:#555;font-size:13px;margin-top:1rem;">Launching your AI interview session</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedType = 'Technical';
+  let selectedDur = '30 min';
+  let currentStep = 1;
+
+  function selectType(el, val) {
+    document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedType = val;
+  }
+
+  function toggleTopic(el) {
+    el.classList.toggle('selected');
+  }
+
+  function selectDur(el, val) {
+    document.querySelectorAll('.dur-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedDur = val;
+  }
+
+  function goStep(n) {
+    if (n === 2) buildSummary();
+    if (n === 3) startCountdown();
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel' + n).classList.add('active');
+    updateSteps(n);
+    currentStep = n;
+  }
+
+  function updateSteps(n) {
+    for (let i = 1; i <= 3; i++) {
+      const s = document.getElementById('s' + i);
+      s.classList.remove('active', 'done');
+      if (i < n) s.classList.add('done');
+      if (i === n) s.classList.add('active');
+    }
+    for (let i = 1; i <= 2; i++) {
+      const l = document.getElementById('line' + i);
+      l.classList.toggle('done', i < n);
+    }
+  }
+
+  function buildSummary() {
+    const topics = [...document.querySelectorAll('.topic-tag.selected')].map(t => t.textContent).join(', ');
+    const diff = document.getElementById('difficulty').value;
+    const numQ = document.getElementById('numQ').value;
+    const rows = [
+      ['Interview Type', selectedType],
+      ['Topics', topics || 'None selected'],
+      ['Duration', selectedDur],
+      ['Difficulty', diff],
+      ['Questions', numQ],
+    ];
+    document.getElementById('summaryBox').innerHTML =
+      '<div class="summary-title">📋 Session Summary</div>' +
+      rows.map(([k,v]) => `<div class="summary-row"><span class="summary-key">${k}</span><span class="summary-val">${v}</span></div>`).join('');
+  }
+
+  function startCountdown() {
+    let n = 3;
+    const el = document.getElementById('countNum');
+    const tick = setInterval(() => {
+      n--;
+      if (n > 0) { el.textContent = n; }
+      else {
+        clearInterval(tick);
+        el.textContent = '🎤';
+        setTimeout(() => window.location.href = 'interview.html', 600);
+      }
+    }, 1000);
+  }
+
+  function logout() {
+    if (confirm('Logout?')) {
+      localStorage.removeItem('isLoggedIn');
+      window.location.href = 'login_page.html';
+    }
+  }
+</script>
+</body>
+</html>

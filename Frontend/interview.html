@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interview Session - Interview Portal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; overflow: hidden; }
+    body {
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0a0e27 0%, #0f1438 100%);
+      color: #e0e0e0;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(0, 217, 163, 0.03) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(0, 217, 163, 0.02) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100vh; }
+
+    .top-bar {
+      background: rgba(10, 14, 39, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(0, 217, 163, 0.1);
+      padding: 1.2rem 2rem;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .top-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .brand { font-size: 18px; font-weight: 700; color: #ffffff; }
+
+    .interview-info {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+      flex: 1;
+      font-size: 13px;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      color: #888888;
+    }
+
+    .info-label {
+      color: #00d9a3;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .timer-display {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 0.6rem 1.2rem;
+      background: linear-gradient(135deg, rgba(0, 217, 163, 0.1) 0%, rgba(0, 217, 163, 0.05) 100%);
+      border: 1px solid #00d9a3;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #00d9a3;
+    }
+
+    .exit-button {
+      padding: 0.6rem 1.2rem;
+      background: transparent;
+      border: 1.5px solid #ff4757;
+      color: #ff4757;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all 0.3s ease;
+      font-family: inherit;
+    }
+
+    .exit-button:hover {
+      background: rgba(255, 71, 87, 0.1);
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(0, 217, 163, 0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #00d9a3 0%, #00a878 100%);
+      width: 40%;
+      box-shadow: 0 0 20px rgba(0, 217, 163, 0.5);
+    }
+
+    .main-content { flex: 1; display: flex; overflow: hidden; }
+
+    .chat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-right: 1px solid rgba(0, 217, 163, 0.1);
+    }
+
+    .messages-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .message {
+      display: flex;
+      gap: 1rem;
+      animation: messageSlide 0.5s ease-out;
+    }
+
+    .message.ai { justify-content: flex-start; }
+    .message.user { justify-content: flex-end; }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0, 217, 163, 0.2);
+    }
+
+    .ai .avatar { background: rgba(0, 217, 163, 0.15); }
+    .user .avatar { background: rgba(0, 217, 163, 0.2); }
+
+    .message-bubble {
+      max-width: 650px;
+      padding: 1.2rem;
+      border-radius: 12px;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .ai .message-bubble {
+      background: linear-gradient(135deg, rgba(0, 217, 163, 0.08) 0%, rgba(0, 217, 163, 0.03) 100%);
+      border: 1px solid rgba(0, 217, 163, 0.2);
+    }
+
+    .user .message-bubble {
+      background: rgba(0, 217, 163, 0.12);
+      border: 1px solid rgba(0, 217, 163, 0.3);
+    }
+
+    .message-time {
+      font-size: 12px;
+      color: #666666;
+      margin-top: 0.6rem;
+      padding: 0 0.5rem;
+    }
+
+    .input-area {
+      padding: 1.5rem;
+      border-top: 1px solid rgba(0, 217, 163, 0.1);
+      background: rgba(10, 14, 39, 0.6);
+      backdrop-filter: blur(10px);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .input-field {
+      flex: 1;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(0, 217, 163, 0.2);
+      border-radius: 10px;
+      color: #ffffff;
+      font-size: 14px;
+      font-family: inherit;
+      resize: none;
+      min-height: 60px;
+      max-height: 120px;
+      transition: all 0.3s ease;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #00d9a3;
+      background: rgba(0, 217, 163, 0.08);
+      box-shadow: 0 0 25px rgba(0, 217, 163, 0.2);
+    }
+
+    .input-field::placeholder { color: #666666; }
+
+    .send-button {
+      padding: 1rem 1.8rem;
+      background: linear-gradient(135deg, #00d9a3 0%, #00a878 100%);
+      color: #0a0e27;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+      font-family: inherit;
+      transition: all 0.3s ease;
+    }
+
+    .send-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(0, 217, 163, 0.4);
+    }
+
+    .sidebar {
+      width: 380px;
+      background: rgba(15, 20, 56, 0.8);
+      backdrop-filter: blur(10px);
+      border-left: 1px solid rgba(0, 217, 163, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sidebar-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid rgba(0, 217, 163, 0.1);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sidebar-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.5rem;
+    }
+
+    .sidebar-subtitle {
+      font-size: 12px;
+      color: #888888;
+    }
+
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .stat-card {
+      padding: 1rem;
+      background: linear-gradient(135deg, rgba(0, 217, 163, 0.08) 0%, rgba(0, 217, 163, 0.02) 100%);
+      border: 1px solid rgba(0, 217, 163, 0.2);
+      border-radius: 10px;
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #00d9a3;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 0.8rem;
+    }
+
+    .stat-bar {
+      height: 6px;
+      background: rgba(0, 217, 163, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .stat-progress {
+      height: 100%;
+      background: linear-gradient(90deg, #00d9a3 0%, #00a878 100%);
+      width: 65%;
+      border-radius: 3px;
+    }
+
+    @keyframes messageSlide {
+      from { opacity: 0; transform: translateY(20px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 768px) {
+      .main-content { flex-direction: column; }
+      .chat-container { border-right: none; border-bottom: 1px solid rgba(0, 217, 163, 0.1); }
+      .sidebar { width: 100%; max-height: 40%; }
+      .interview-info { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="top-content">
+        <div class="brand">Interview Portal</div>
+        <div class="interview-info">
+          <div class="info-item">
+            <span class="info-label">Position:</span>
+            <span>Frontend Engineer</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Level:</span>
+            <span>Intermediate</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Progress:</span>
+            <span id="questionProgress">1/5</span>
+          </div>
+        </div>
+        <div class="timer-display">
+          <span>⏱️</span>
+          <span id="timer">15:00</span>
+        </div>
+        <button class="exit-button" onclick="exitInterview();">Exit</button>
+      </div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill"></div>
+    </div>
+
+    <div class="main-content">
+      <div class="chat-container">
+        <div class="messages-area" id="messagesArea">
+          <div class="message ai">
+            <div class="avatar">🤖</div>
+            <div>
+              <div class="message-bubble">
+                <strong>Welcome to Your Interview</strong>
+                I'm your AI recruiter. Let's have a 15-minute conversation about your skills and experience. Take your time and answer thoughtfully.
+              </div>
+              <div class="message-time">Just now</div>
+            </div>
+          </div>
+
+          <div class="message ai">
+            <div class="avatar">❓</div>
+            <div>
+              <div class="message-bubble">
+                <strong>Question 1: Background</strong>
+                Tell me about your professional experience. What technologies have you worked with most?
+              </div>
+              <div class="message-time">Just now</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="input-area">
+          <div class="input-wrapper">
+            <textarea class="input-field" id="responseInput" placeholder="Type your answer... (Shift+Enter for new line)"></textarea>
+            <button class="send-button" id="sendBtn">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar">
+        <div class="sidebar-header">
+          <div class="sidebar-title">Interview Stats</div>
+          <div class="sidebar-subtitle">Real-time Performance</div>
+        </div>
+
+        <div class="sidebar-content">
+          <div class="stat-card">
+            <div class="stat-label">Accuracy</div>
+            <div class="stat-value">88%</div>
+            <div class="stat-bar">
+              <div class="stat-progress" style="width: 88%;"></div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Communication</div>
+            <div class="stat-value">82%</div>
+            <div class="stat-bar">
+              <div class="stat-progress" style="width: 82%;"></div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Problem Solving</div>
+            <div class="stat-value">85%</div>
+            <div class="stat-bar">
+              <div class="stat-progress" style="width: 85%;"></div>
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-label">Confidence</div>
+            <div class="stat-value">79%</div>
+            <div class="stat-bar">
+              <div class="stat-progress" style="width: 79%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const messagesArea = document.getElementById('messagesArea');
+    const responseInput = document.getElementById('responseInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const timer = document.getElementById('timer');
+    let questionCount = 1;
+    let currentScore = 85; // Simulated score
+
+    function scrollToBottom() {
+      messagesArea.scrollTop = messagesArea.scrollHeight;
+    }
+
+    let timeLeft = 900;
+    const timerInterval = setInterval(() => {
+      timeLeft--;
+      const mins = Math.floor(timeLeft / 60);
+      const secs = timeLeft % 60;
+      timer.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+      
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        endInterview();
+      }
+    }, 1000);
+
+    function sendMessage() {
+      const message = responseInput.value.trim();
+      if (!message) return;
+
+      const userMsg = document.createElement('div');
+      userMsg.className = 'message user';
+      userMsg.innerHTML = `
+        <div class="avatar">👤</div>
+        <div>
+          <div class="message-bubble">${message}</div>
+          <div class="message-time">Just now</div>
+        </div>
+      `;
+      messagesArea.appendChild(userMsg);
+      responseInput.value = '';
+      scrollToBottom();
+
+      setTimeout(() => {
+        const typingMsg = document.createElement('div');
+        typingMsg.className = 'message ai';
+        typingMsg.innerHTML = `
+          <div class="avatar">🤖</div>
+          <div>
+            <div style="padding: 1rem; background: rgba(0, 217, 163, 0.05); border-radius: 8px; border: 1px solid rgba(0, 217, 163, 0.2);">
+              <div style="width: 10px; height: 10px; border-radius: 50%; background: #00d9a3; display: inline-block; margin: 0 4px; animation: pulse 1.4s infinite;"></div>
+            </div>
+          </div>
+        `;
+        messagesArea.appendChild(typingMsg);
+        scrollToBottom();
+
+        setTimeout(() => {
+          questionCount++;
+          typingMsg.innerHTML = `
+            <div class="avatar">📊</div>
+            <div>
+              <div class="message-bubble">
+                <strong>Score: 85/100</strong><br/>
+                Great answer! Your explanation was clear and covered key points. Ready for the next question?
+              </div>
+              <div class="message-time">Just now</div>
+            </div>
+          `;
+          
+          if (questionCount <= 5) {
+            const nextQMsg = document.createElement('div');
+            nextQMsg.className = 'message ai';
+            nextQMsg.innerHTML = `
+              <div class="avatar">❓</div>
+              <div>
+                <div class="message-bubble">
+                  <strong>Question ${questionCount}:</strong>
+                  What's your approach to handling complex state management in large applications?
+                </div>
+                <div class="message-time">Just now</div>
+              </div>
+            `;
+            messagesArea.appendChild(nextQMsg);
+            document.getElementById('questionProgress').textContent = `${questionCount}/5`;
+          } else {
+            endInterview();
+          }
+          scrollToBottom();
+        }, 2000);
+      }, 600);
+    }
+
+    function endInterview() {
+      clearInterval(timerInterval);
+      saveInterviewResult(currentScore);
+      setTimeout(() => {
+        window.location.href = 'results.html';
+      }, 500);
+    }
+
+    async function saveInterviewResult(score) {
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:5000/submit-interview",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    user_id: 1,
+                    job_role: "Frontend Engineer",
+                    score: score,
+                    feedback: "Good Performance"
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        console.log(data);
+
+    } catch (error) {
+
+        console.error(error);
+    }
+}
+
+    function exitInterview() {
+      if (confirm('Exit interview? Your progress will not be saved.')) {
+        clearInterval(timerInterval);
+        window.location.href = 'dashboard_with_stats.html';
+      }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    responseInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+
+    scrollToBottom();
+  </script>
+</body>
+</html>
